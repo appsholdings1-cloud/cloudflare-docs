@@ -56,7 +56,10 @@ type Phase =
 
 export default function MeshHighAvailability(_props: DiagramFallbackProps) {
 	return (
-		<Diagram label="Test database traffic with one or two replicas. Stop the only active replica and send a request to see it fail, then add replica B and retry through the promoted standby.">
+		<Diagram
+			label="Test database traffic with one or two replicas. Stop the only active replica and send a request to see it fail, then add replica B and retry through the promoted standby."
+			keyboard={false}
+		>
 			<HighAvailabilityBody />
 		</Diagram>
 	);

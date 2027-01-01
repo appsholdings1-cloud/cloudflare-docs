@@ -50,7 +50,6 @@ let range = (n: number) => [...Array(n).keys()];
 <style>
 	.ArchitectureDiagram {
 		--user-code-size: 25px;
-		--accent-color-rgb: var(--sl-color-text-accent);
 		position: relative;
 		display: flex;
 		flex-wrap: wrap;
@@ -160,7 +159,8 @@ let range = (n: number) => [...Array(n).keys()];
 		.ArchitectureDiagram--key-content {
 			position: -webkit-sticky;
 			position: sticky;
-			top: calc(var(--docs-header-height) + var(--user-code-size));
+			/* Clears the site header (3.5rem) and the sticky mobile contents bar. */
+			top: calc(7.5rem + var(--user-code-size));
 		}
 
 		.ArchitectureDiagram--caption {
@@ -249,7 +249,7 @@ let range = (n: number) => [...Array(n).keys()];
 		font-size: 2em;
 		line-height: 1;
 		text-align: center;
-		color: rgb(var(--sl-color-text-accent));
+		color: var(--nb-primary);
 	}
 
 	.ArchitectureDiagram--process-overhead-background {
@@ -258,11 +258,7 @@ let range = (n: number) => [...Array(n).keys()];
 		right: 0;
 		bottom: 0;
 		left: 0;
-		background: color-mix(
-			in srgb,
-			var(--sl-color-accent-high) 25%,
-			transparent
-		);
+		background: color-mix(in srgb, var(--nb-primary) 25%, transparent);
 	}
 
 	.ArchitectureDiagram--user-code {
@@ -270,16 +266,12 @@ let range = (n: number) => [...Array(n).keys()];
 		z-index: 1;
 		width: var(--user-code-size);
 		height: var(--user-code-size);
-		background: color-mix(
-			in srgb,
-			var(--sl-color-accent-high) 90%,
-			transparent
-		);
+		background: color-mix(in srgb, var(--nb-primary) 90%, transparent);
 	}
 
 	.ArchitectureDiagram--process-overhead-background,
 	.ArchitectureDiagram--user-code {
-		--box-shadow: inset 0 0 0 1px var(--sl-color-bg);
+		--box-shadow: inset 0 0 0 1px var(--nb-background);
 		box-shadow: var(--box-shadow);
 	}
 
@@ -292,7 +284,7 @@ let range = (n: number) => [...Array(n).keys()];
 		height: 100%;
 		width: 100%;
 		text-align: center;
-		color: color-mix(in srgb, var(--sl-color-bg) 70%, transparent);
+		color: color-mix(in srgb, var(--nb-background) 70%, transparent);
 	}
 
 	.ArchitectureDiagram--key-user-code {

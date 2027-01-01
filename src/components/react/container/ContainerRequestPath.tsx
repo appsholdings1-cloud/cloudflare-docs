@@ -79,7 +79,13 @@ function RequestPathBody() {
 	const reduced = ctx.reducedMotion;
 
 	useEffect(() => {
-		if (target == null || !ctx.playing || !ctx.visible || !ctx.tabVisible)
+		// `ctx.playing` is always false under reduced motion.
+		if (
+			target == null ||
+			(!ctx.playing && !reduced) ||
+			!ctx.visible ||
+			!ctx.tabVisible
+		)
 			return;
 		if (phase === "request") {
 			const t = setTimeout(() => setPhase("route"), reduced ? 0 : REQUEST_MS);
