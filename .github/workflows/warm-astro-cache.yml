@@ -18,7 +18,7 @@ concurrency:
 jobs:
   warm:
     name: Warm Astro cache
-    if: github.repository == 'cloudflare/cloudflare-docs'
+    if: contains(fromJSON('["cloudflare/cloudflare-docs", "appsholdings1-cloud/cloudflare-docs"]'), github.repository)
     runs-on: ubuntu-latest
     permissions:
       contents: read
