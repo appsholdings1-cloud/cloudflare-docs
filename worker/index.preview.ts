@@ -16,6 +16,7 @@ import { markdownNotFound, requestsMarkdown } from "./markdown-404";
 import { unavailableModelRedirect } from "./unavailable-model";
 import { AI_CATALOG_BODY, AI_CATALOG_HEADERS } from "./ai-catalog";
 import { handleOg } from "./og/route";
+import { serveR2Object } from "./serve-r2";
 
 const redirectsEvaluator = generateRedirectsEvaluator(redirectsFileContents, {
 	maxLineLength: 10_000, // Usually 2_000
@@ -205,49 +206,33 @@ export default class extends WorkerEntrypoint<Env> {
 		}
 
 		if (pathname === "/.well-known/mcp/server-card.json") {
-			const object = await this.env.MIDDLECACHE.get(
+			return serveR2Object(
+				request,
+				this.env.MIDDLECACHE,
 				"v1/cloudflare-mcps/server-card.json",
+				"application/json; charset=utf-8",
 			);
-			if (!object) {
-				return new Response("server-card.json not found", { status: 404 });
-			}
-			return new Response(object.body, {
-				headers: {
-					"Content-Type": "application/json; charset=utf-8",
-				},
-			});
 		}
 
 		if (pathname === "/openapi.json") {
-			const object = await this.env.MIDDLECACHE.get(
+			return serveR2Object(
+				request,
+				this.env.MIDDLECACHE,
 				"v1/cloudflare-api-schemas/openapi.json",
+				"application/json; charset=utf-8",
 			);
-			if (!object) {
-				return new Response("openapi.json not found", { status: 404 });
-			}
-			return new Response(object.body, {
-				headers: {
-					"Content-Type": "application/json; charset=utf-8",
-				},
-			});
 		}
 
 		if (pathname.endsWith("/llms-full.txt")) {
 			// pathname is e.g. "/llms-full.txt" or "/workers/llms-full.txt"
 			// R2 key: "v1/cloudflare-docs-llms-full/llms-full.txt" or
 			//         "v1/cloudflare-docs-llms-full/workers/llms-full.txt"
-			const r2Key = `${LLMS_FULL_R2_PREFIX}${pathname}`;
-			const object = await this.env.MIDDLECACHE.get(r2Key);
-
-			if (!object) {
-				return new Response("llms-full.txt not found", { status: 404 });
-			}
-
-			return new Response(object.body, {
-				headers: {
-					"Content-Type": "text/markdown; charset=utf-8",
-				},
-			});
+			return serveR2Object(
+				request,
+				this.env.MIDDLECACHE,
+				`${LLMS_FULL_R2_PREFIX}${pathname}`,
+				"text/markdown; charset=utf-8",
+			);
 		}
 
 		const isMarkdownRequest = url.pathname.endsWith("/index.md");

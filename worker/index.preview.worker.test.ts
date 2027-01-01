@@ -95,6 +95,20 @@ describe("Preview anti-indexing", () => {
 		});
 	});
 
+	it("keeps 304 responses for R2 files intact", async () => {
+		const { MIDDLECACHE } = env as unknown as Env;
+		const object = await MIDDLECACHE.put(
+			"v1/cloudflare-docs-llms-full/llms-full.txt",
+			"docs",
+		);
+		const response = await SELF.fetch("http://fakehost/llms-full.txt", {
+			headers: { "If-None-Match": object!.httpEtag },
+		});
+		expect(response.status).toBe(304);
+		expect(response.headers.get("ETag")).toBe(object!.httpEtag);
+		expect(response.headers.get("X-Robots-Tag")).toContain("noindex");
+	});
+
 	describe("HTML meta robots tag", () => {
 		it("is injected into HTML pages", async () => {
 			const response = await SELF.fetch(
