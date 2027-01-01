@@ -104,7 +104,7 @@ function initDirectory(root: HTMLElement): () => void {
 			const params = new URLSearchParams();
 			if (raw.trim()) params.set("search", raw);
 			groups.forEach((group) => params.append("group", group));
-			setSearchParams(params);
+			setSearchParams(params, { replace: true });
 		}
 	}
 

@@ -532,7 +532,9 @@ const facetMatchMaps = Object.fromEntries(
 				: `${window.location.pathname}?${params.toString()}`;
 
 		if (newUrl !== window.location.pathname + window.location.search) {
-			history.pushState(null, "", newUrl);
+			// Replace: nothing restores the filters on Back, so a new entry per
+			// keystroke would only trap the reader on this page.
+			history.replaceState(null, "", newUrl);
 		}
 	}
 

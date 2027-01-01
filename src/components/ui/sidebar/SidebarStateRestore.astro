@@ -34,9 +34,11 @@
 
 			const raw = sessionStorage.getItem("sidebar-state");
 			let state;
+			let sameSidebar = false;
 			if (raw) {
 				state = JSON.parse(raw);
-				if (state && content.dataset.nbSidebarHash === state.hash) {
+				sameSidebar = !!state && content.dataset.nbSidebarHash === state.hash;
+				if (sameSidebar) {
 					const groups = content.querySelectorAll("[data-nb-sidebar-group]");
 					for (let i = 0; i < groups.length; i++) {
 						if (typeof state.open[i] === "boolean") {
@@ -59,7 +61,7 @@
 			}
 
 			// Restore scroll or center active item
-			if (raw && state && state.scroll) {
+			if (sameSidebar && state.scroll) {
 				sidebar.scrollTop = state.scroll;
 			} else if (active) {
 				const sr = sidebar.getBoundingClientRect();
