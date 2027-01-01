@@ -6,3 +6,10 @@ declare namespace App {
 		stableIdCounts?: Map<string, number>;
 	}
 }
+
+declare namespace Astro {
+	interface ClientDirectives {
+		/** Hydrate on first hover, focus or click (src/directives/interaction.ts). */
+		"client:interaction"?: boolean;
+	}
+}
