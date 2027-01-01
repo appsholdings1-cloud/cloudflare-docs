@@ -1,7 +1,7 @@
 // "Was this helpful?" docs feedback widget. Ported from the Starlight
 // src/components/FeedbackPrompt.tsx, re-themed onto nimbus tokens.
-import { useState } from "react";
-import { Turnstile } from "@marsidev/react-turnstile";
+import { useRef, useState } from "react";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { track } from "~/util/zaraz";
 import PhosphorIcon from "./PhosphorIcon";
 
@@ -72,8 +72,20 @@ function Form({
 
 	const [selectedReason, setSelectedReason] = useState(false);
 	const [passedTurnstile, setPassedTurnstile] = useState(false);
+	const [submitting, setSubmitting] = useState(false);
+	const [error, setError] = useState<string>();
+	const turnstile = useRef<TurnstileInstance>(null);
 
-	function submit(formData: FormData) {
+	// `onSubmit` rather than `action`: React clears the form once an action
+	// finishes, which would discard the reader's text when sending fails.
+	async function submit(event: React.FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		if (submitting) return;
+
+		const formData = new FormData(event.currentTarget);
+		setSubmitting(true);
+		setError(undefined);
+
 		track("submit docs feedback", {
 			selected_option: option,
 			selected_reason: formData.get("reason"),
@@ -83,17 +95,40 @@ function Form({
 		formData.set("page", document.location.pathname);
 		formData.set("referrer", document.referrer);
 
-		fetch("https://feedback.developers.cloudflare.com", {
-			method: "POST",
-			body: formData,
-		});
+		let failure: string | undefined;
+		try {
+			const response = await fetch(
+				"https://feedback.developers.cloudflare.com",
+				{
+					method: "POST",
+					body: formData,
+				},
+			);
+			if (!response.ok) {
+				failure = "Your feedback was not sent. Please try again.";
+			}
+		} catch {
+			// The request may still have arrived: a response the browser will not
+			// let us read rejects in the same way as a network failure.
+			failure =
+				"We could not confirm that your feedback was sent. You can try again.";
+		}
+
+		if (failure) {
+			setError(failure);
+			setSubmitting(false);
+			// A Turnstile token can only be used once, so a retry needs a new one.
+			setPassedTurnstile(false);
+			turnstile.current?.reset();
+			return;
+		}
 
 		setTitle("Thank you for helping improve Cloudflare's documentation!");
 		setSubmitted(true);
 	}
 
 	return (
-		<form action={submit} className="mt-3 flex flex-col gap-2">
+		<form onSubmit={submit} className="mt-3 flex flex-col gap-2">
 			<fieldset className="m-0 border-0 p-0">
 				<legend className="sr-only">
 					{option === "yes" ? "What did you like?" : "What went wrong?"}
@@ -126,13 +161,19 @@ function Form({
 				className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-primary mt-1 w-full resize-none rounded-lg border px-3 py-2 text-[13px] transition-colors duration-150 outline-none focus:outline-none"
 			/>
 			<Turnstile
+				ref={turnstile}
 				siteKey="0x4AAAAAAA645TGhxiBMQ7Gu"
 				options={{ size: "compact" }}
 				onSuccess={() => setPassedTurnstile(true)}
 			/>
+			{error && (
+				<p role="alert" className="text-danger m-0 text-[13px]">
+					{error}
+				</p>
+			)}
 			<button
 				type="submit"
-				disabled={!selectedReason || !passedTurnstile}
+				disabled={!selectedReason || !passedTurnstile || submitting}
 				className="bg-primary text-primary-foreground mt-1 inline-flex h-8 w-max cursor-pointer items-center justify-center rounded-lg border-0 px-4 text-[13px] font-medium shadow-none transition-colors duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
 			>
 				Submit
