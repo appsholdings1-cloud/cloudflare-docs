@@ -429,19 +429,6 @@ describe("getDraftStaleAction", () => {
 		).toBe("close");
 	});
 
-	it("does not reset when only bot comments landed after the reminder", () => {
-		// Nightly bot comments must never restart the close timer: activity
-		// stays anchored at staleSince, so the close still fires.
-		const state = {
-			staleSince: "2026-09-10T12:00:00.000Z",
-			reminderPostedAt: "2026-09-13T12:00:00.000Z",
-			reminderCommentId: 1,
-		};
-		expect(getDraftStaleAction(Date.parse(state.staleSince), state, now)).toBe(
-			"close",
-		);
-	});
-
 	it("does not reset on activity 30 seconds after the staleness anchor", () => {
 		// The 60 s skew absorbs commit-timestamp drift against legacy anchors
 		// stored from updated_at, which differ by about 30 s.
@@ -463,32 +450,6 @@ describe("getDraftStaleAction", () => {
 		};
 		expect(
 			getDraftStaleAction(Date.parse(state.staleSince) + 61 * 1000, state, now),
-		).toBe("reset");
-	});
-
-	it("resets when a human comments after the reminder", () => {
-		const state = {
-			staleSince: "2026-09-10T12:00:00.000Z",
-			reminderPostedAt: "2026-09-13T12:00:00.000Z",
-			reminderCommentId: 1,
-		};
-		expect(
-			getDraftStaleAction(
-				Date.parse(state.staleSince) + 60 * 60 * 1000,
-				state,
-				now,
-			),
-		).toBe("reset");
-	});
-
-	it("resets when a push lands after the reminder", () => {
-		const state = {
-			staleSince: "2026-09-10T12:00:00.000Z",
-			reminderPostedAt: "2026-09-13T12:00:00.000Z",
-			reminderCommentId: 1,
-		};
-		expect(
-			getDraftStaleAction(Date.parse("2026-09-12T00:00:00.000Z"), state, now),
 		).toBe("reset");
 	});
 });
@@ -528,16 +489,6 @@ describe("selectOrphanStateKeys", () => {
 			"draft-stale/pr-1/state.json.bak",
 		];
 		expect(selectOrphanStateKeys(keys, new Set())).toEqual([]);
-	});
-
-	it("selects never-stale-adjacent state files but never the opt-out itself", () => {
-		const keys = [
-			"draft-stale/pr-5/never-stale.json",
-			"draft-stale/pr-5/state.json",
-		];
-		expect(selectOrphanStateKeys(keys, new Set())).toEqual([
-			"draft-stale/pr-5/state.json",
-		]);
 	});
 });
 

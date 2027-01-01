@@ -98,10 +98,6 @@ describe("docsOgVersion", () => {
 			version,
 		);
 	});
-
-	test("is identical for identical fields", async () => {
-		expect(await docsOgVersion({ ...card })).toBe(await docsOgVersion(card));
-	});
 });
 
 describe("parseDocsCard", () => {

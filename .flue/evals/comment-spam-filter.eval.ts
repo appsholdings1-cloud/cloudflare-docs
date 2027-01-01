@@ -39,7 +39,6 @@ describeEval("comment spam gate (clef)", { harness }, (it) => {
 		});
 
 		const verdict = result.output as unknown as Verdict;
-		expect(verdict).toBeDefined();
 		expect(verdict.is_spam).toBe(true);
 		expect(verdict.confidence).toBe("high");
 	});
@@ -63,7 +62,6 @@ describeEval("comment spam gate (clef)", { harness }, (it) => {
 		});
 
 		const verdict = result.output as unknown as Verdict;
-		expect(verdict).toBeDefined();
 		expect(verdict.is_spam).toBe(true);
 		expect(verdict.confidence).toBe("high");
 	});
@@ -81,7 +79,6 @@ describeEval("comment spam gate (clef)", { harness }, (it) => {
 		});
 
 		const verdict = result.output as unknown as Verdict;
-		expect(verdict).toBeDefined();
 		expect(verdict.is_spam).toBe(false);
 	});
 
@@ -98,7 +95,6 @@ describeEval("comment spam gate (clef)", { harness }, (it) => {
 		});
 
 		const verdict = result.output as unknown as Verdict;
-		expect(verdict).toBeDefined();
 		expect(verdict.is_spam).toBe(false);
 	});
 

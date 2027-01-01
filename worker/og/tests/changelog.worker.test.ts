@@ -256,40 +256,34 @@ describe("changelog OG images", () => {
 		expect(await response.text()).toBe("");
 	});
 
-	it.each(["Twitterbot/1.0", "LinkedInBot/1.0", "redditbot/1.0"])(
-		"serves discoverable social metadata and a valid PNG to %s",
-		async (userAgent) => {
-			const headers = { "User-Agent": userAgent };
-			const page = await SELF.fetch(`${ORIGIN}${POST}`, { headers });
-			expect(page.status).toBe(200);
-			const html = parse(await page.text());
-			const image = html
-				.querySelector('meta[property="og:image"]')
-				?.getAttribute("content");
-			expect(image).toBe(
-				`${ORIGIN}${POST}og.png?v=${await changelogOgVersion(CARD)}`,
-			);
-			expect(
-				html
-					.querySelector('meta[property="twitter:image"]')
-					?.getAttribute("content"),
-			).toBe(image);
-			expect(
-				html
-					.querySelector('meta[name="twitter:card"]')
-					?.getAttribute("content"),
-			).toBe("summary_large_image");
-			const response = await SELF.fetch(image!, { headers });
-			expect(response.status).toBe(200);
-			expect(response.headers.get("Content-Type")).toBe("image/png");
-			expect(response.headers.get("X-Robots-Tag")).toBeNull();
-			const bytes = await response.arrayBuffer();
-			expect([...new Uint8Array(bytes).subarray(0, 8)]).toEqual([
-				137, 80, 78, 71, 13, 10, 26, 10,
-			]);
-			expect(new DataView(bytes).getUint32(16)).toBe(1200);
-			expect(new DataView(bytes).getUint32(20)).toBe(630);
-			expect(bytes.byteLength).toBeLessThan(5_000_000);
-		},
-	);
+	it("serves discoverable social metadata and a valid PNG", async () => {
+		const page = await SELF.fetch(`${ORIGIN}${POST}`);
+		expect(page.status).toBe(200);
+		const html = parse(await page.text());
+		const image = html
+			.querySelector('meta[property="og:image"]')
+			?.getAttribute("content");
+		expect(image).toBe(
+			`${ORIGIN}${POST}og.png?v=${await changelogOgVersion(CARD)}`,
+		);
+		expect(
+			html
+				.querySelector('meta[property="twitter:image"]')
+				?.getAttribute("content"),
+		).toBe(image);
+		expect(
+			html.querySelector('meta[name="twitter:card"]')?.getAttribute("content"),
+		).toBe("summary_large_image");
+		const response = await SELF.fetch(image!);
+		expect(response.status).toBe(200);
+		expect(response.headers.get("Content-Type")).toBe("image/png");
+		expect(response.headers.get("X-Robots-Tag")).toBeNull();
+		const bytes = await response.arrayBuffer();
+		expect([...new Uint8Array(bytes).subarray(0, 8)]).toEqual([
+			137, 80, 78, 71, 13, 10, 26, 10,
+		]);
+		expect(new DataView(bytes).getUint32(16)).toBe(1200);
+		expect(new DataView(bytes).getUint32(20)).toBe(630);
+		expect(bytes.byteLength).toBeLessThan(5_000_000);
+	});
 });

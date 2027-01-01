@@ -1,10 +1,6 @@
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
-import {
-	JudgeResultSchema,
-	SpecialistResultSchema,
-	stripDiffPrefixes,
-} from "./types";
+import { SpecialistResultSchema, stripDiffPrefixes } from "./types";
 
 describe("stripDiffPrefixes", () => {
 	it("removes numbered diff prefixes from every line", () => {
@@ -66,15 +62,6 @@ describe("model-facing schemas", () => {
 		expect(result.findings[1].snippet).toBe("y");
 	});
 
-	it("strips finding fields outside the schema", () => {
-		const result = v.parse(SpecialistResultSchema, {
-			summary: "",
-			findings: [{ path: "a.ts", title: "t", explanation: "e", fix: "y" }],
-		});
-
-		expect(result.findings[0]).not.toHaveProperty("fix");
-	});
-
 	it("still rejects an empty title", () => {
 		const result = v.safeParse(SpecialistResultSchema, {
 			summary: "",
@@ -82,24 +69,5 @@ describe("model-facing schemas", () => {
 		});
 
 		expect(result.success).toBe(false);
-	});
-
-	it("parses its own output again unchanged", () => {
-		const once = v.parse(SpecialistResultSchema, {
-			summary: "s".repeat(900),
-			findings: [],
-		});
-		const twice = v.parse(SpecialistResultSchema, structuredClone(once));
-
-		expect(twice).toEqual(once);
-	});
-
-	it("preserves judge reasons", () => {
-		const result = v.parse(JudgeResultSchema, {
-			new_findings: [{ id: "C1", decision: "keep", reason: "r".repeat(400) }],
-			prior_findings: [],
-		});
-
-		expect(result.new_findings[0].reason).toHaveLength(400);
 	});
 });

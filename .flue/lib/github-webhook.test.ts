@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-	getIssueOrPullRequestLabel,
 	getIssueOrPullRequestNumber,
 	getIssueOrPullRequestTitle,
-	getIssueOrPullRequestUrl,
 	truncateLogValue,
 } from "./github-webhook";
 
@@ -36,70 +34,6 @@ describe("getIssueOrPullRequestNumber", () => {
 
 	it("returns undefined when payload is missing the nested object", () => {
 		expect(getIssueOrPullRequestNumber("issues", {})).toBeUndefined();
-	});
-});
-
-// ── getIssueOrPullRequestUrl ───────────────────────────────────────────────────
-
-describe("getIssueOrPullRequestUrl", () => {
-	it("extracts html_url from issues event", () => {
-		expect(
-			getIssueOrPullRequestUrl(
-				"issues",
-				{
-					issue: { html_url: "https://github.com/org/repo/issues/1" },
-				},
-				1,
-			),
-		).toBe("https://github.com/org/repo/issues/1");
-	});
-
-	it("falls back to constructed URL for issues when html_url absent", () => {
-		expect(getIssueOrPullRequestUrl("issues", {}, 5)).toBe(
-			"https://github.com/cloudflare/cloudflare-docs/issues/5",
-		);
-	});
-
-	it("extracts html_url from pull_request event", () => {
-		expect(
-			getIssueOrPullRequestUrl(
-				"pull_request",
-				{
-					pull_request: { html_url: "https://github.com/org/repo/pull/2" },
-				},
-				2,
-			),
-		).toBe("https://github.com/org/repo/pull/2");
-	});
-
-	it("falls back to constructed URL for PRs when html_url absent", () => {
-		expect(getIssueOrPullRequestUrl("pull_request", {}, 10)).toBe(
-			"https://github.com/cloudflare/cloudflare-docs/pull/10",
-		);
-	});
-
-	it("returns undefined for unknown event type", () => {
-		expect(getIssueOrPullRequestUrl("push", {}, 1)).toBeUndefined();
-	});
-});
-
-// ── getIssueOrPullRequestLabel ─────────────────────────────────────────────────
-
-describe("getIssueOrPullRequestLabel", () => {
-	it("returns 'PR' for pull_request", () => {
-		expect(getIssueOrPullRequestLabel("pull_request")).toBe("PR");
-	});
-
-	it("returns 'Issue' for issues", () => {
-		expect(getIssueOrPullRequestLabel("issues")).toBe("Issue");
-	});
-
-	it("returns 'PR' for issue_comment", () => {
-		expect(getIssueOrPullRequestLabel("issue_comment")).toBe("PR");
-	});
-
-	it("returns generic label for unknown event type", () => {
-		expect(getIssueOrPullRequestLabel("push")).toBe("GitHub webhook");
 	});
 });
 

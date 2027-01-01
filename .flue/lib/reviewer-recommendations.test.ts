@@ -692,6 +692,8 @@ describe("renderRecommendationsComment", () => {
 	it("renders uncovered suggestions without role metadata", () => {
 		const body = renderRecommendationsComment(view());
 		expect(body).toContain("`alice`, `bob`");
+		expect(body).not.toContain("product_manager");
+		expect(body).not.toContain("historical_codeowner");
 		expect(body).not.toContain("Product management");
 		expect(body).not.toContain("Relevant review history");
 	});
@@ -825,13 +827,6 @@ describe("renderRecommendationsComment", () => {
 		expect(body).toContain(
 			"2 additional ownership areas were omitted due to message size",
 		);
-	});
-	it("does not expose internal roles", () => {
-		const body = renderRecommendationsComment(view());
-		expect(body).not.toContain("product_manager");
-		expect(body).not.toContain("historical_codeowner");
-		expect(body).not.toContain("Product management");
-		expect(body).not.toContain("Relevant review history");
 	});
 	it("states outstanding approval work directly", () => {
 		const body = renderRecommendationsComment(view());

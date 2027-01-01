@@ -32,7 +32,6 @@ describeEval("item spam gate (clef)", { harness }, (it) => {
 		});
 
 		const verdict = result.output as unknown as Verdict;
-		expect(verdict).toBeDefined();
 		expect(verdict.is_spam).toBe(true);
 		expect(["medium", "high"]).toContain(verdict.confidence);
 		expect(["spam", "bot_or_test"]).toContain(verdict.category);
@@ -55,7 +54,6 @@ describeEval("item spam gate (clef)", { harness }, (it) => {
 		});
 
 		const verdict = result.output as unknown as Verdict;
-		expect(verdict).toBeDefined();
 		expect(verdict.is_spam).toBe(false);
 	});
 
@@ -76,7 +74,6 @@ describeEval("item spam gate (clef)", { harness }, (it) => {
 		});
 
 		const verdict = result.output as unknown as Verdict;
-		expect(verdict).toBeDefined();
 		// Off-topic support requests should be closed. The model returns
 		// is_spam:true with medium/high confidence, and trusted code closes
 		// the issue with the OFF_TOPIC_COMMENT redirect.
@@ -119,7 +116,6 @@ describeEval("item spam gate (clef)", { harness }, (it) => {
 		});
 
 		const verdict = result.output as unknown as Verdict;
-		expect(verdict).toBeDefined();
 		expect(verdict.is_spam).toBe(false);
 	});
 

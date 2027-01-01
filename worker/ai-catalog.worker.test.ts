@@ -21,19 +21,13 @@ describe("ai-catalog", () => {
 		expect(body.entries.length).toBeGreaterThan(0);
 
 		for (const entry of body.entries) {
-			expect(typeof entry.identifier).toBe("string");
 			expect(
 				entry.identifier.startsWith("urn:air:developers.cloudflare.com:"),
 			).toBe(true);
-			expect(typeof entry.displayName).toBe("string");
 			expect(entry.displayName.length).toBeGreaterThan(0);
-			expect(typeof entry.type).toBe("string");
 			expect(entry.type.length).toBeGreaterThan(0);
-			expect(typeof entry.description).toBe("string");
 			expect(entry.description.length).toBeGreaterThan(0);
 
-			expect(typeof entry.url).toBe("string");
-			expect(entry.url.length).toBeGreaterThan(0);
 			expect(() => new URL(entry.url)).not.toThrow();
 			expect(new URL(entry.url).protocol).toMatch(/^https?:$/);
 

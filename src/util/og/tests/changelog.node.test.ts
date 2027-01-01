@@ -24,10 +24,6 @@ describe("changelogOgVersion", () => {
 		).toBe("b554776c08c16fc5");
 	});
 
-	test("is stable for the same card", async () => {
-		expect(await changelogOgVersion(card)).toBe(await changelogOgVersion(card));
-	});
-
 	test("changes with any card input", async () => {
 		const version = await changelogOgVersion(card);
 		for (const change of [

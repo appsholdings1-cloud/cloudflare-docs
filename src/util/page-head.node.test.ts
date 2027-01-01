@@ -5,7 +5,6 @@ import {
 	classifyContentType,
 	inferContentType,
 	resolveFavicon,
-	resolvePageHeadline,
 	resolvePageTitle,
 	resolveRssHref,
 	resolveSocialImagePath,
@@ -141,12 +140,6 @@ describe("resolvePageTitle", () => {
 				siteTitle: "Cloudflare Docs",
 			}),
 		).toBe("Custom Head Title | SEO context");
-	});
-});
-
-describe("resolvePageHeadline", () => {
-	test("returns the semantic page title", () => {
-		expect(resolvePageHeadline({ title: "Get started" })).toBe("Get started");
 	});
 });
 
