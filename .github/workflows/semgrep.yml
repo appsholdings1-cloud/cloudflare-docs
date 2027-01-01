@@ -10,6 +10,7 @@ permissions:
 jobs:
   semgrep:
     name: Semgrep
+    if: github.repository == 'cloudflare/cloudflare-docs'
     runs-on: ubuntu-latest
     env:
       SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}

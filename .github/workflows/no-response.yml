@@ -17,6 +17,7 @@ on:
 
 jobs:
   noResponse:
+    if: github.repository == 'cloudflare/cloudflare-docs'
     permissions:
       issues: write
       pull-requests: write

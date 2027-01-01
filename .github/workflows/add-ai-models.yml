@@ -15,6 +15,7 @@ concurrency:
 jobs:
   add-models:
     name: Check for new AI models
+    if: github.repository == 'cloudflare/cloudflare-docs'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
