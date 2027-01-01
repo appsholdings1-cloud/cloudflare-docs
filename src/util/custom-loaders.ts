@@ -46,6 +46,14 @@ export async function downloadToDotTempIfNotPresent(
 		fs.mkdirSync(dirname(destination), { recursive: true });
 
 		const response = await fetch(source);
+
+		// The file is reused by later builds, so never store an error page
+		if (!response.ok) {
+			throw new Error(
+				`Failed to download ${source}: HTTP ${response.status} ${response.statusText}`,
+			);
+		}
+
 		try {
 			// Stream file to destination to avoid storing in memory
 			await writeFile(
