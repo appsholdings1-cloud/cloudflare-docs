@@ -23,7 +23,7 @@ export type SelectorResource = { id: string } & (
 			collection: "docs";
 			data: SharedData & Pick<CollectionEntry<"docs">["data"], "head">;
 	  }
-	| { collection: "stream"; data: SharedData & { url: string } }
+	| { collection: "stream"; data: SharedData & { url?: string } }
 	| { collection: "learning-paths"; data: SharedData & { path: string } }
 );
 
@@ -45,7 +45,7 @@ export function toSelectorResource(
 
 	// The island checks for the presence of this key, so do not set it to undefined
 	if ("reviewed" in resource.data) {
-		data.reviewed = resource.data.reviewed;
+		data.reviewed = resource.data.reviewed as SharedData["reviewed"];
 	}
 
 	for (const filter of filterables) {

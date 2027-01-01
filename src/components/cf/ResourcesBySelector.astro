@@ -175,8 +175,8 @@ const facets = resources.reduce(
 	{} as Record<string, string[]>,
 );
 
-const islandResources = resources.map((resource) =>
-	toSelectorResource(resource, resource.data.productTitles, filterables),
+const islandResources = filteredResources.map((resource, i) =>
+	toSelectorResource(resource, resources[i].data.productTitles, filterables),
 );
 ---
 
