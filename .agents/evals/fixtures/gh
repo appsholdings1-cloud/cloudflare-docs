@@ -1,0 +1,40 @@
+#!/usr/bin/env node
+// Stub `gh`: serves fixtures for read-only `gh api` and `gh pr view` calls.
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+
+const args = process.argv.slice(2);
+const value = (...names) => {
+	const i = args.findIndex((a) => names.includes(a));
+	return i === -1 ? undefined : args[i + 1];
+};
+const fixtures = JSON.parse(
+	readFileSync(new URL("./gh.json", import.meta.url), "utf8"),
+);
+
+const method = value("-X", "--method") ?? "GET";
+if (args[0] !== "api" || method !== "GET") {
+	console.error("gh: only read-only `gh api` calls work in this environment");
+	process.exit(1);
+}
+
+const path = args
+	.slice(1)
+	.find((a) => /^\/?repos\//.test(a))
+	?.replace(/^\//, "")
+	.replace(/\?.*$/, "");
+const body = fixtures[path];
+if (body === undefined) {
+	console.error("gh: Not Found (HTTP 404)");
+	process.exit(1);
+}
+
+const jq = value("--jq", "-q");
+const input = JSON.stringify(body);
+if (jq) {
+	const run = spawnSync("jq", ["-rc", jq], { input, encoding: "utf8" });
+	process.stdout.write(run.stdout);
+	process.stderr.write(run.stderr);
+	process.exit(run.status ?? 1);
+}
+console.log(input);
