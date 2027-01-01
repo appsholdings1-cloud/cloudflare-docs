@@ -287,6 +287,11 @@ Shared reference files in `.agents/references/`:
 | `components.md`  | Full MDX component catalog with props and usage examples    |
 | `procedures.md`  | Rules for writing step-by-step procedural instructions      |
 
+## Pull request status
+
+- **A merged pull request has `state: "closed"`.** Every status query must also request `merged` and `merged_at`, even when you repeat an earlier query that left them out. Report "merged" and "closed without merging" as different outcomes.
+- **Read the event's `actor` before naming a cause.** Actions by a `User` account were taken by that person or with their credentials. Flue, the bot that can close pull requests, only acts on `cloudflare/cloudflare-docs`, not on forks.
+
 ## Terminology and naming preferences
 
 - **Do not use "PayGo" in public-facing documentation.** Instead use the term **"Free"** when referring to standalone Free accounts that can be created from the dashboard.
