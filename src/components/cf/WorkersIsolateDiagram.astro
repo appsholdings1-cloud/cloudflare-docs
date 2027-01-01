@@ -159,7 +159,8 @@ let range = (n: number) => [...Array(n).keys()];
 		.ArchitectureDiagram--key-content {
 			position: -webkit-sticky;
 			position: sticky;
-			top: calc(3.5rem + var(--user-code-size));
+			/* Clears the site header (3.5rem) and the sticky mobile contents bar. */
+			top: calc(7.5rem + var(--user-code-size));
 		}
 
 		.ArchitectureDiagram--caption {
