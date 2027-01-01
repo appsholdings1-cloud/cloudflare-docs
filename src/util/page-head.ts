@@ -33,15 +33,6 @@ export function resolvePageTitle({
 		: (titleOverride ?? `${title} | ${siteTitle}`);
 }
 
-/** JSON-LD headline: the semantic page title, matching the page's visible
- *  `<h1>`. The `<title>` override is deliberately not an input: SEO overrides
- *  use inconsistent separators and can carry real page titles on either side
- *  (e.g. "Get started - CLI"), so their section/product suffixes cannot be
- *  stripped reliably. */
-export function resolvePageHeadline({ title }: { title: string }): string {
-	return title;
-}
-
 /** Favicon link: first of svg > ico > png that exists, else svg. */
 export function resolveFavicon(exists: (file: string) => boolean): {
 	file: string;

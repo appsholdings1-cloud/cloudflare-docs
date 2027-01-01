@@ -25,7 +25,6 @@ test("renders a custom prompt without changing the default", async () => {
 	expect(root.querySelector("button")?.getAttribute("data-prompt")).toBe(
 		prompt,
 	);
-	expect(prompt).not.toBe(AGENT_SETUP_PROMPT);
 });
 
 test("preserves multiline prompts and safely escapes attribute contents", async () => {

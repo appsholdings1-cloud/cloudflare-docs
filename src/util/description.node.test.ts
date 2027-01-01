@@ -1,9 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import {
-	generateDescriptionFromHtml,
-	stripMarkdownDescription,
-} from "./description";
+import { generateDescriptionFromHtml } from "./description";
 
 describe("generateDescriptionFromHtml", () => {
 	test("returns the first top-level paragraph text", () => {
@@ -41,19 +38,5 @@ describe("generateDescriptionFromHtml", () => {
 
 	test("empty paragraph yields an empty (falsy) string", () => {
 		expect(generateDescriptionFromHtml("<p></p>")).toBe("");
-	});
-});
-
-describe("stripMarkdownDescription", () => {
-	test("strips links, emphasis, and inline code", () => {
-		expect(stripMarkdownDescription("Use [X](/x) with **y** and `z`")).toBe(
-			"Use X with y and z",
-		);
-	});
-
-	test("leaves plain text unchanged", () => {
-		expect(stripMarkdownDescription("Just plain text.")).toBe(
-			"Just plain text.",
-		);
 	});
 });

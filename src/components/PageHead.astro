@@ -16,7 +16,6 @@ import {
 	classifyContentType,
 	inferContentType,
 	resolveFavicon,
-	resolvePageHeadline,
 	resolvePageTitle,
 	resolveRssHref,
 	resolveSocialImagePath,
@@ -111,7 +110,6 @@ const fullTitle = resolvePageTitle({
 	titleSuffix,
 	siteTitle: config.title,
 });
-const structuredHeadline = resolvePageHeadline({ title });
 // Parity: no site-wide fallback — an absent description omits the tags.
 const resolvedDescription = description;
 
@@ -173,7 +171,9 @@ const datePublished = meta?.datePublished
 const jsonLd = buildStructuredData({
 	schemaType: resolvedSchemaType,
 	canonical,
-	headline: structuredHeadline,
+	// The page title, matching the visible <h1>. Not the <title> override, whose
+	// SEO suffixes cannot be stripped reliably.
+	headline: title,
 	description: structuredDescription,
 	lang,
 	ogImage,

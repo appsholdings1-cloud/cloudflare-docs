@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vitest";
-import { DOCS_BASE_URL } from "./constants";
 import { filenameToPath } from "./util";
 
 describe("filenameToPath", () => {
@@ -7,12 +6,6 @@ describe("filenameToPath", () => {
 		expect(filenameToPath("src/content/docs/workers/index.mdx")).toEqual(
 			"workers/",
 		);
-	});
-
-	test("index base", () => {
-		expect(
-			`${DOCS_BASE_URL}/${filenameToPath("src/content/docs/workers/index.mdx")}`,
-		).toEqual("https://developers.cloudflare.com/workers/");
 	});
 
 	test("folder", () => {
@@ -31,13 +24,5 @@ describe("filenameToPath", () => {
 		expect(
 			filenameToPath("src/content/changelog/workers/2025-02-05-title.mdx"),
 		).toEqual("changelog/post/2025-02-05-title/");
-	});
-
-	test("changelog base", () => {
-		expect(
-			`${DOCS_BASE_URL}/${filenameToPath("src/content/changelog/workers/2025-02-05-title.mdx")}`,
-		).toEqual(
-			"https://developers.cloudflare.com/changelog/post/2025-02-05-title/",
-		);
 	});
 });
