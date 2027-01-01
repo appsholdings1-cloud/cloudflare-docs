@@ -60,7 +60,7 @@ export default function ResourcesBySelector({
 	const options =
 		filterPlacement === "top"
 			? Object.entries(facets).map(([key, values]) => ({
-					label: key,
+					label: FACET_LABELS[key] ?? key,
 					options: values
 						.slice()
 						.sort((a, b) =>

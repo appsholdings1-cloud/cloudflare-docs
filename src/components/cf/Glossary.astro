@@ -51,7 +51,7 @@ const INITIAL_VISIBLE_ROWS = 20;
 		</thead>
 		<tbody>
 			{terms.map((entry, idx) => (
-				<tr class:list={[{ hidden: idx > INITIAL_VISIBLE_ROWS }]}>
+				<tr class:list={[{ hidden: idx >= INITIAL_VISIBLE_ROWS }]}>
 					<td>{entry.term}</td>
 					<td
 						set:html={renderMarkdown(
@@ -87,7 +87,7 @@ const INITIAL_VISIBLE_ROWS = 20;
 		if (!table) return;
 		const rows =
 			table.querySelectorAll<HTMLTableRowElement>("tbody > tr.hidden");
-		if (rows.length === 0) {
+		if (rows.length <= 20) {
 			button?.classList.add("hidden");
 		}
 		Array.from(rows)
@@ -101,13 +101,9 @@ const INITIAL_VISIBLE_ROWS = 20;
 		const normalized = searchTerm.toLowerCase().trim();
 		const isSearching = normalized.length > 0;
 
-		if (button) {
-			if (isSearching) {
-				button.classList.add("hidden");
-			} else if (table.querySelectorAll("tbody > tr.hidden").length > 0) {
-				button.classList.remove("hidden");
-			}
-		}
+		// Clearing the search goes back to the first 20 rows, so the button is
+		// needed again whenever there are more than that.
+		button?.classList.toggle("hidden", isSearching || rows.length <= 20);
 
 		let index = 0;
 		for (const row of rows) {
@@ -117,7 +113,7 @@ const INITIAL_VISIBLE_ROWS = 20;
 					.includes(normalized);
 				row.classList.toggle("hidden", !matches);
 			} else {
-				row.classList.toggle("hidden", index > 20);
+				row.classList.toggle("hidden", index >= 20);
 			}
 			index++;
 		}

@@ -156,11 +156,14 @@ const renderOptionWithIcon = (option: ProviderItem) => {
 	return {
 		label: (
 			<div className="flex items-center gap-3">
-				<img
-					className={option.invertIconDark ? "dark:invert" : ""}
-					src={`data:image/svg+xml;base64,${option.icon}`}
-					style={{ width: "12px", height: "12px" }}
-				/>{" "}
+				{option.icon && (
+					<img
+						className={option.invertIconDark ? "dark:invert" : ""}
+						src={`data:image/svg+xml;base64,${option.icon}`}
+						alt=""
+						style={{ width: "12px", height: "12px" }}
+					/>
+				)}{" "}
 				{option.label}
 			</div>
 		),
