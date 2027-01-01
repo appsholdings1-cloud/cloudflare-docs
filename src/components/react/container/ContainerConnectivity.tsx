@@ -25,6 +25,7 @@ import {
 	makeRect,
 } from "../diagram-weld";
 import type { FillState, NodeRect } from "../diagram-weld";
+import { PacketPulse } from "../mesh/PacketPulse";
 import { WeldCanvas } from "./WeldCanvas";
 import {
 	Toolbar,
@@ -426,8 +427,8 @@ function ConnectivityBody() {
 									active
 								/>
 								{!reduced && (
-									<PulseDot
-										d={`M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`}
+									<PacketPulse
+										path={`M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`}
 										ms={step.ms}
 									/>
 								)}
@@ -461,8 +462,8 @@ function ConnectivityBody() {
 						angle={180}
 					/>
 					{!reduced && (
-						<PulseDot
-							d={
+						<PacketPulse
+							path={
 								storeDirection === "out"
 									? bindPath(store.r)
 									: bindReturnPath(worker.r)
@@ -519,49 +520,6 @@ function ConnectivityBody() {
 				reduced={reduced}
 			/>
 		</WeldCanvas>
-	);
-}
-
-// A brand dot travelling source → target along the firing edge.
-function PulseDot({ d, ms }: { d: string; ms: number }) {
-	const sec = Math.max(0.5, (ms / 1000) * 0.82);
-	return (
-		<g>
-			<circle r={8} className="fill-brand" opacity={0}>
-				<animateMotion
-					dur={`${sec}s`}
-					path={d}
-					keyPoints="0;1"
-					keyTimes="0;1"
-					calcMode="linear"
-					fill="freeze"
-				/>
-				<animate
-					attributeName="opacity"
-					values="0;0.2;0.2;0"
-					keyTimes="0;0.12;0.82;1"
-					dur={`${sec}s`}
-					fill="freeze"
-				/>
-			</circle>
-			<circle r={4} className="fill-brand" opacity={0}>
-				<animateMotion
-					dur={`${sec}s`}
-					path={d}
-					keyPoints="0;1"
-					keyTimes="0;1"
-					calcMode="linear"
-					fill="freeze"
-				/>
-				<animate
-					attributeName="opacity"
-					values="0;1;1;0.001"
-					keyTimes="0;0.1;0.88;1"
-					dur={`${sec}s`}
-					fill="freeze"
-				/>
-			</circle>
-		</g>
 	);
 }
 
