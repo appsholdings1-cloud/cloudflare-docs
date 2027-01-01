@@ -27,10 +27,10 @@ export default {
 `;
 
 const curl = `
-curl --request POST \
-  --url 'https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/run/${name}' \
-  --header 'Authorization: Bearer {TOKEN}' \
-  --header 'Content-Type: application/json' \
+curl --request POST \\
+  --url 'https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/run/${name}' \\
+  --header 'Authorization: Bearer {TOKEN}' \\
+  --header 'Content-Type: application/json' \\
   --data '{
     "text":"Hello world!"
 }'

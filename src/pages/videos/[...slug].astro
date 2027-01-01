@@ -25,8 +25,8 @@ export const getStaticPaths = (async () => {
 
 const { entry } = Astro.props;
 
-// WebVTT → readable paragraphs: drop the header, cue timings, tags, blank and
-// numeric-only lines, and consecutive duplicates.
+// WebVTT → readable paragraphs: drop the header, styles, cue timings, tags,
+// blank and numeric-only lines, and consecutive duplicates.
 let parts: string[] | undefined;
 if (entry.transcript) {
 	parts = entry.transcript
@@ -36,9 +36,15 @@ if (entry.transcript) {
 		.replace(/<.+?>/g, "")
 		.replace(/&nbsp;/g, " ")
 		.split("\n\n")
-		.map((line) => line.trim().replaceAll("\n", ""))
+		.map((line) =>
+			line
+				.trim()
+				// A word wrapped at its hyphen ("warp-\nsettings") stays one word.
+				.replaceAll(/(?<=\w-)\n(?=\w)|(?<=\w)\n(?=-\w)/g, "")
+				.replaceAll(/\s*\n\s*/g, " "),
+		)
 		.filter(Boolean)
-		.filter((line) => !/\d/.test(line))
+		.filter((line) => !/^\d+$/.test(line) && !line.startsWith("STYLE ::cue"))
 		.filter((line, index, lines) => line !== lines[index + 1]);
 }
 ---

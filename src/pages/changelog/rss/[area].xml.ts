@@ -23,7 +23,9 @@ export const getStaticPaths = (async () => {
 	const products = await getCollection("directory", (e) =>
 		Boolean(e.data.entry?.group),
 	);
-	const allNotes = await getChangelogs({});
+	const allNotes = await getChangelogs({
+		filter: (entry) => !entry.data.hidden,
+	});
 
 	const areas = Object.entries(
 		Object.groupBy(products, (p) => p.data.entry!.group!),
@@ -63,7 +65,10 @@ export const GET: APIRoute<Props, Params> = async ({
 
 	const notes = await getChangelogs({
 		filter: (e) => {
-			return e.data.products.some((x) => products.some((y) => x.id === y.id));
+			return (
+				!e.data.hidden &&
+				e.data.products.some((x) => products.some((y) => x.id === y.id))
+			);
 		},
 	});
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import os
+import shutil
 import subprocess
 import json
 import time
@@ -10,9 +11,7 @@ verbose = os.environ.get('VERBOSE', False)
 
 
 def check_for_command(command):
-    try:
-        subprocess.check_output(["command", "-v", command])
-    except:
+    if shutil.which(command) is None:
         print(
             f"Couldn't find required {command} command.")
         exit(1)
@@ -27,7 +26,7 @@ def read_string_option(env_name, human_name):
     if len(v) == 0:
         v = input(f"Please input {human_name} > ")
     if len(v) == 0:
-        print("Invalid {human_name}")
+        print(f"Invalid {human_name}")
         return read_string_option(env_name, human_name)
     return v
 

@@ -32,6 +32,8 @@ export default {
 `;
 
 const python = `
+import requests
+
 API_BASE_URL = "https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/run/"
 headers = {"Authorization": "Bearer {API_KEY}"}
 

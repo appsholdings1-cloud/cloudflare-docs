@@ -343,7 +343,7 @@ describe("Nimbus Satteri HAST pipeline", () => {
 	test("registers order-dependent plugins in the expected sequence", () => {
 		const names = hastPlugins.map((plugin) => plugin.name);
 
-		expect(names.indexOf("cf-cve-links")).toBeLessThan(
+		expect(names.indexOf("cveLinks")).toBeLessThan(
 			names.indexOf("nimbus:external-links"),
 		);
 
