@@ -212,10 +212,14 @@ jobs:
           pnpm run "$BUILD_SCRIPT" 2>&1 | tee build.log
           echo "succeeded=true" >> "$GITHUB_OUTPUT"
 
+      # Only publish-worker-preview and publish-production.yml read this artifact,
+      # and both run only on cloudflare/cloudflare-docs.
       - name: Pack build artifact
+        if: github.event_name == 'merge_group' || github.repository == 'cloudflare/cloudflare-docs'
         run: tar -I 'zstd -T0' -cf "$RUNNER_TEMP/dist.tar.zst" dist
 
       - name: Upload build artifact
+        if: github.event_name == 'merge_group' || github.repository == 'cloudflare/cloudflare-docs'
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7
         with:
           name: dist
@@ -256,34 +260,34 @@ jobs:
     if: always() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      actions: read
       pull-requests: write
     steps:
-      - name: Check out repo
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          fetch-depth: 1
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5
-        with:
-          version: 11.28.2
-
-      - name: Set up node
-        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6
-        id: setup-node
-        with:
-          node-version: 24.x
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
+      # Plain `gh` calls, so this job needs no checkout or dependencies.
       - name: Post PR CI failure comment
         continue-on-error: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: pnpm exec tsx bin/post-pr-ci-failure-comment/index.ts
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          failed_job_id=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" \
+            --jq '[.jobs[] | select(.name == "Pre Build" or .name == "Build") | select(any(.steps[]?; .conclusion == "failure"))][0].id // empty')
+
+          existing_id=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]") | select(.body | contains("**CI run failed:**")) | .id' | head -n1)
+
+          if [ -n "$failed_job_id" ]; then
+            body="**CI run failed:** [build logs](https://github.com/$REPO/actions/runs/$RUN_ID/job/$failed_job_id)"
+            if [ -n "$existing_id" ]; then
+              gh api -X PATCH "repos/$REPO/issues/comments/$existing_id" -f body="$body" > /dev/null
+            else
+              gh api -X POST "repos/$REPO/issues/$PR_NUMBER/comments" -f body="$body" > /dev/null
+            fi
+          elif [ -n "$existing_id" ]; then
+            gh api -X DELETE "repos/$REPO/issues/comments/$existing_id"
+          fi
 
   publish-worker-preview:
     name: Deploy Worker Preview
