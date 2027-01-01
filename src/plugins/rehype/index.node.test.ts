@@ -38,13 +38,13 @@ describe("heading-slugs", () => {
 		expect(text).toMatchInlineSnapshot(`"<h2 id="bar">foo</h2>"`);
 	});
 
-	test("does not add arrow if image children", async () => {
+	test("does not include external link arrow in id", async () => {
 		const text = await process(
-			'<h2 id="bar"><a href="https://example.com">foo</a></h2>',
+			'<h2><a href="https://example.com">foo</a></h2>',
 		);
 
 		expect(text).toMatchInlineSnapshot(
-			`"<h2 id="bar"><a href="https://example.com" target="_blank" rel="noopener">foo<span class="external-link"> ↗</span></a></h2>"`,
+			`"<h2 id="foo"><a href="https://example.com" target="_blank" rel="noopener">foo<span class="external-link"> ↗</span></a></h2>"`,
 		);
 	});
 });
