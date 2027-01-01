@@ -36,7 +36,13 @@ if (entry.transcript) {
 		.replace(/<.+?>/g, "")
 		.replace(/&nbsp;/g, " ")
 		.split("\n\n")
-		.map((line) => line.trim().replaceAll(/\s*\n\s*/g, " "))
+		.map((line) =>
+			line
+				.trim()
+				// A word wrapped at its hyphen ("warp-\nsettings") stays one word.
+				.replaceAll(/(?<=\w-)\n(?=\w)|(?<=\w)\n(?=-\w)/g, "")
+				.replaceAll(/\s*\n\s*/g, " "),
+		)
 		.filter(Boolean)
 		.filter((line) => !/^\d+$/.test(line) && !line.startsWith("STYLE ::cue"))
 		.filter((line, index, lines) => line !== lines[index + 1]);

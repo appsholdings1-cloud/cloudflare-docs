@@ -27,6 +27,7 @@ test("keeps the words and numbers of a transcript, without cue data", async () =
 					'STYLE\n::cue(v[voice="Speaker1"]) { color: white }',
 					"1\n00:00:01.000 --> 00:00:02.000\n<v Speaker1>a global network that\nmakes sites fast",
 					"2\n00:00:02.000 --> 00:00:03.000\navailability went from 25% to 100%",
+					"3\n00:00:03.000 --> 00:00:04.000\nopen warp-\nsettings and warp\n-settings",
 				].join("\n\n"),
 			},
 		},
@@ -39,5 +40,6 @@ test("keeps the words and numbers of a transcript, without cue data", async () =
 	).toEqual([
 		"a global network that makes sites fast",
 		"availability went from 25% to 100%",
+		"open warp-settings and warp-settings",
 	]);
 });
