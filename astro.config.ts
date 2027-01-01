@@ -206,6 +206,32 @@ const iconAlias = {
 	},
 };
 
+/**
+ * Content sync renders every MDX entry only to collect its headings, so skip
+ * syntax highlighting there. Pages get their highlighted code from the MDX
+ * integration, which does not use this renderer.
+ */
+function skipMdxHighlightInSync(
+	processor: ReturnType<typeof satteri>,
+): ReturnType<typeof satteri> {
+	return {
+		...processor,
+		createRenderer: async (shared) => {
+			const [highlighted, plain] = await Promise.all([
+				processor.createRenderer(shared),
+				processor.createRenderer({ ...shared, syntaxHighlight: false }),
+			]);
+			return {
+				render: (content, options) =>
+					(options?.fileURL?.pathname.endsWith(".mdx")
+						? plain
+						: highlighted
+					).render(content, options),
+			};
+		},
+	};
+}
+
 const markdown = {
 	syntaxHighlight: {
 		type: "shiki" as const,
@@ -218,10 +244,12 @@ const integrations = [
 	nimbus(nimbusConfig, {
 		mdx: { optimize: true },
 		markdown: {
-			processor: satteri({
-				features: { smartPunctuation: false },
-				hastPlugins,
-			}),
+			processor: skipMdxHighlightInSync(
+				satteri({
+					features: { smartPunctuation: false },
+					hastPlugins,
+				}),
+			),
 			// Match Render.astro: `file` is relative to `src/content/partials/<product>/`.
 			// The revision invalidates prepared Markdown assets; bump it if this mapping changes.
 			partialResolver: {
