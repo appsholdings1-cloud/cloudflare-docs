@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef } from "react";
+import type { KeyboardEvent } from "react";
 import { useTabIndicator } from "@cloudflare/nimbus-docs/react";
 import { cn } from "@/lib/cn";
 import type { ChipOption } from "./ChipGroup";
@@ -40,11 +41,35 @@ export function Tabs<T extends string = string>({
 
 	const { style } = useTabIndicator(containerRef, getTab, active);
 
+	// Inactive tabs are out of the tab order, so arrow keys must reach them.
+	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+			return;
+		const ids = options.map((opt) => opt.id).filter((id) => !isDisabled(id));
+		const current = ids.findIndex((id) => getTab(id) === event.target);
+		if (current === -1) return;
+
+		let next: number;
+		if (event.key === "ArrowRight") next = (current + 1) % ids.length;
+		else if (event.key === "ArrowLeft")
+			next = (current - 1 + ids.length) % ids.length;
+		else if (event.key === "Home") next = 0;
+		else if (event.key === "End") next = ids.length - 1;
+		else return;
+
+		event.preventDefault();
+		const id = ids[next];
+		if (id === undefined || next === current) return;
+		getTab(id)?.focus();
+		onChange(id);
+	};
+
 	return (
 		<div
 			ref={containerRef}
 			role="tablist"
 			aria-label={ariaLabel}
+			onKeyDown={handleKeyDown}
 			className={cn(
 				"relative inline-flex h-8 min-w-0 shrink items-stretch rounded-lg px-0.5",
 				"bg-neutral-100/70 dark:bg-neutral-900/40",

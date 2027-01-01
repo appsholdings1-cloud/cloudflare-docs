@@ -43,7 +43,10 @@ type Phase =
 
 export default function MeshParticipants(_props: DiagramFallbackProps) {
 	return (
-		<Diagram label="A Mesh node and client device connect independently to Cloudflare. Cloudflare assigns each one a private Mesh IP in the same account network.">
+		<Diagram
+			label="A Mesh node and client device connect independently to Cloudflare. Cloudflare assigns each one a private Mesh IP in the same account network."
+			keyboard={false}
+		>
 			<ParticipantsBody />
 		</Diagram>
 	);

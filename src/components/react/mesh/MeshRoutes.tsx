@@ -44,7 +44,10 @@ const NEXT_PHASE: Partial<Record<Phase, Phase>> = {
 
 export default function MeshRoutes(_props: DiagramFallbackProps) {
 	return (
-		<Diagram label="Test a request to a private database with or without a CIDR route. Without a route, Cloudflare drops the request. With a route, the request and response travel through the Mesh node.">
+		<Diagram
+			label="Test a request to a private database with or without a CIDR route. Without a route, Cloudflare drops the request. With a route, the request and response travel through the Mesh node."
+			keyboard={false}
+		>
 			<RoutesBody />
 		</Diagram>
 	);
