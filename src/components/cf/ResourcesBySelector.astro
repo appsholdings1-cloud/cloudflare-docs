@@ -75,25 +75,23 @@ const filteredResources = [...docs, ...videos, ...learningPaths].filter(
 // Enhance resources with resolved product titles
 const resources = await Promise.all(
 	filteredResources.map(async (resource) => {
+		// [D4] default to [], since `products` is optional. Copied because the
+		// entry is shared: changing it made other pages depend on render order.
+		const products: any[] = [...((resource.data as any).products ?? [])];
+
 		if (resource.collection === "docs") {
 			const currentSection = resource.id.split("/")[0];
 			const currentProduct = await getDirectoryEntryBySection(currentSection);
 			if (currentProduct) {
-				// [D4] default to [] before pushing (docs.products is optional,
-				// no .default([])).
-				(resource.data as any).products ??= [];
-				(resource.data as any).products.push(currentProduct);
+				products.push(currentProduct);
 			}
 		}
-
-		// [D4] default to [] before resolution (stream.products may be absent).
-		(resource.data as any).products ??= [];
 
 		// [D4] three-way resolver: a product item may be a raw string, a
 		// reference `{collection,id}`, or a full CollectionEntry (the docs
 		// auto-inject above). Strings resolve by value; refs/entries by `id`.
 		const productEntries = await Promise.all(
-			((resource.data as any).products as any[]).map((item) =>
+			products.map((item) =>
 				typeof item === "string"
 					? getEntry("directory", item)
 					: getEntry("directory", item.id),
@@ -112,6 +110,7 @@ const resources = await Promise.all(
 			...resource,
 			data: {
 				...resource.data,
+				products,
 				productTitles,
 			},
 		};
