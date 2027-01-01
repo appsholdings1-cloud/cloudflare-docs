@@ -75,19 +75,7 @@ const FILTERS = [
 </div>
 
 <script>
-	import { addTooltip } from "~/util/tippy";
 	import { initCatalog } from "./catalog-filter";
-
-	// Initialize tippy tooltips on all capability badges. Appending to body
-	// escapes the table's overflow clip.
-	document
-		.querySelectorAll<HTMLElement>("[data-agent-tooltip]")
-		.forEach((el) => {
-			const content = el.dataset.agentTooltip;
-			if (!content) return;
-			el.style.cursor = "help";
-			addTooltip(el, content, { maxWidth: 280, delay: [150, 0] });
-		});
 
 	document
 		.querySelectorAll<HTMLElement>("[data-agent-catalog]")
