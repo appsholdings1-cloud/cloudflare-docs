@@ -45,8 +45,8 @@ const FieldCatalog = ({ fields }: { fields: Fields }) => {
 
 		if (filters.search) {
 			// search keywords
-			const keywordFound = field.keywords?.some(
-				(kw) => kw.indexOf(filters.search) >= 0,
+			const keywordFound = field.keywords?.some((kw) =>
+				kw.toLowerCase().includes(filters.search.toLowerCase()),
 			);
 
 			if (
@@ -88,7 +88,7 @@ const FieldCatalog = ({ fields }: { fields: Fields }) => {
 			);
 		}
 
-		setSearchParams(params);
+		setSearchParams(params, { replace: true });
 	}, [filters]);
 
 	return (
