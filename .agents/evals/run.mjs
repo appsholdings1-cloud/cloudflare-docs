@@ -14,7 +14,7 @@ const repo = join(here, "../..");
 const { values: options } = parseArgs({
 	options: {
 		ref: { type: "string" },
-		model: { type: "string", default: "claude-sonnet-5" },
+		model: { type: "string", default: "sonnet" },
 		trials: { type: "string", default: "6" },
 		case: { type: "string" },
 		verbose: { type: "boolean", default: false },
@@ -111,7 +111,7 @@ async function trial(name) {
 							"-p",
 							`Grade an answer. Reply with PASS or FAIL first.\nRubric: ${rubric}\n\nAnswer:\n${text}`,
 							"--model",
-							"claude-opus-5-6",
+							"opus",
 							"--max-turns",
 							"1",
 						],

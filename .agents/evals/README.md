@@ -15,4 +15,4 @@ node .agents/evals/run.mjs --trials 8 --case merged-pr
 | `merged-pr`  | Reported a merged PR as closed, because the query left out `merged`              |
 | `who-closed` | Blamed a bot that is not deployed on the fork for the account owner's own clicks |
 
-Results with `claude-sonnet-5` when the "Pull request status" section was added to `AGENTS.md`: `merged-pr` went from 0/6 to 6/6 and `who-closed` from 3/8 to 8/8.
+Results when the "Pull request status" section was added to `AGENTS.md`: `merged-pr` went from 0/6 to 6/6 and `who-closed` from 3/8 to 8/8.
