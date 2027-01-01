@@ -21,12 +21,7 @@ import {
 import { sortByPubDateDesc } from "~/util/changelog-updates";
 import { entryToString } from "~/util/container";
 import { renderMarkdown } from "~/util/markdown";
-import {
-	absolutizeUrls,
-	dropDarkImages,
-	dropScripts,
-	escapeXml,
-} from "~/util/rss";
+import { absolutizeUrls, dropDarkImages, escapeXml } from "~/util/rss";
 import { compareWarpVersions } from "~/util/warp-version";
 import { sub } from "date-fns";
 
@@ -188,7 +183,7 @@ export async function getRSSItems({
 			const postUrl = new URL(postLink, config.site).href;
 
 			const html = absolutizeUrls(
-				dropScripts(dropDarkImages((await entryToString(note, locals)) ?? "")),
+				dropDarkImages((await entryToString(note, locals)) ?? ""),
 				postUrl,
 			);
 
