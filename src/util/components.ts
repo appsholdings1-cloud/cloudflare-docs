@@ -2,14 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { mdxjs } from "micromark-extension-mdxjs";
-import { fromMarkdown } from "mdast-util-from-markdown";
-import {
-	mdxFromMarkdown,
-	type MdxJsxFlowElement,
-	type MdxJsxTextElement,
-} from "mdast-util-mdx";
-import type { Code } from "mdast";
+import { mdxToMdast } from "satteri";
 import { visit } from "unist-util-visit";
 
 type Usage = { count: number; pages: Set<string> };
@@ -33,21 +26,16 @@ function extractFileComponentCounts(content: string): Record<string, number> {
 	const counts: Record<string, number> = {};
 	if (!content.includes("import")) return counts;
 
-	const tree = fromMarkdown(content, {
-		extensions: [mdxjs()],
-		mdastExtensions: [mdxFromMarkdown()],
-	});
+	const tree = mdxToMdast(content, { features: { frontmatter: true } });
 
-	visit(tree, ["mdxJsxFlowElement", "mdxJsxTextElement"], function (node) {
-		const typed = node as MdxJsxFlowElement | MdxJsxTextElement;
-
-		if (!typed.name || typed.name[0] === typed.name[0].toLowerCase()) return;
-
-		counts[typed.name] = (counts[typed.name] ?? 0) + 1;
-	});
-
-	visit(tree, "code", function (node: Code) {
-		if (node.lang === "mermaid") {
+	visit(tree, (node) => {
+		if (
+			node.type === "mdxJsxFlowElement" ||
+			node.type === "mdxJsxTextElement"
+		) {
+			if (!node.name || node.name[0] === node.name[0].toLowerCase()) return;
+			counts[node.name] = (counts[node.name] ?? 0) + 1;
+		} else if (node.type === "code" && node.lang === "mermaid") {
 			counts["Mermaid"] = (counts["Mermaid"] ?? 0) + 1;
 		}
 	});
