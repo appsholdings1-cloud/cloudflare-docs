@@ -20,6 +20,7 @@ concurrency:
 jobs:
   image-audit:
     name: Audit unused images
+    if: github.repository == 'cloudflare/cloudflare-docs'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

@@ -12,6 +12,7 @@ name: Close stale issues and PRs
 
 jobs:
   stale:
+    if: github.repository == 'cloudflare/cloudflare-docs'
     runs-on: ubuntu-latest
     steps:
       - name: Run stale action
