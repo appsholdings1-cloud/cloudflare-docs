@@ -62,6 +62,30 @@ describe("Cloudflare Docs", () => {
 				"/fundamentals/manage-domains/remove-domain/index.md",
 			);
 		});
+
+		it.each([
+			[
+				"keeps the fragment last",
+				"/byoip/cloudflare-ips/index.md",
+				"/byoip/get-started/index.md#cloudflare-ips",
+			],
+			[
+				"keeps the query string last",
+				"/zero-trust/index.md",
+				"/products/index.md?product-group=Cloudflare+One",
+			],
+			[
+				"leaves external targets unchanged",
+				"/fundamentals/concepts/what-is-cloudflare/index.md",
+				"https://www.cloudflare.com/learning/what-is-cloudflare/",
+			],
+		])("index.md redirect %s", async (_, path, location) => {
+			const request = new Request(`http://fakehost${path}`);
+			const response = await SELF.fetch(request, { redirect: "manual" });
+
+			expect(response.status).toBe(301);
+			expect(response.headers.get("Location")).toBe(location);
+		});
 	});
 
 	describe("json endpoints", () => {
@@ -208,6 +232,18 @@ describe("Cloudflare Docs", () => {
 				  \`\`\`
 				"
 			`);
+		});
+
+		it("ignores the query string", async () => {
+			const request = new Request(
+				"http://fakehost/style-guide/fixtures/markdown/index.md?foo=bar",
+			);
+			const response = await SELF.fetch(request);
+
+			expect(response.status).toBe(200);
+			expect(response.headers.get("content-type")).toBe(
+				"text/markdown; charset=utf-8",
+			);
 		});
 
 		it("responds with 404.html at `/non-existent/index.md`", async () => {

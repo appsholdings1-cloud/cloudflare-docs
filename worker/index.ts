@@ -10,6 +10,24 @@ const redirectsEvaluator = generateRedirectsEvaluator(redirectsFileContents, {
 	maxDynamicRules: 2_000, // Usually 100
 });
 
+/**
+ * Points a redirect at the Markdown version of its target, keeping any query
+ * string and fragment. Targets that have no Markdown version (other sites and
+ * files) are returned unchanged.
+ */
+function toMarkdownLocation(location: string, requestUrl: string) {
+	const target = new URL(location, requestUrl);
+
+	if (
+		target.origin !== new URL(requestUrl).origin ||
+		!target.pathname.endsWith("/")
+	) {
+		return location;
+	}
+
+	return `${target.pathname}index.md${target.search}${target.hash}`;
+}
+
 export default class extends WorkerEntrypoint<Env> {
 	override async fetch(request: Request) {
 		if (request.url.endsWith("/llms-full.txt")) {
@@ -23,8 +41,11 @@ export default class extends WorkerEntrypoint<Env> {
 			});
 		}
 
-		if (request.url.endsWith("/index.md")) {
-			const htmlUrl = request.url.replace("index.md", "");
+		const url = new URL(request.url);
+
+		if (url.pathname.endsWith("/index.md")) {
+			url.pathname = url.pathname.slice(0, -"index.md".length);
+			const htmlUrl = url.href;
 			const res = await this.env.ASSETS.fetch(htmlUrl, request);
 
 			if (res.status === 404) {
@@ -34,12 +55,13 @@ export default class extends WorkerEntrypoint<Env> {
 				);
 
 				if (redirect) {
-					const location = redirect.headers.get("location");
-
 					return new Response(null, {
 						status: redirect.status,
 						headers: {
-							Location: location + "index.md",
+							Location: toMarkdownLocation(
+								redirect.headers.get("location") ?? "/",
+								request.url,
+							),
 						},
 					});
 				}
@@ -53,7 +75,10 @@ export default class extends WorkerEntrypoint<Env> {
 			) {
 				const html = await res.text();
 
-				const markdown = await htmlToMarkdown(html, request.url);
+				const markdown = await htmlToMarkdown(
+					html,
+					`${url.origin}${url.pathname}index.md`,
+				);
 
 				if (!markdown) {
 					return new Response("Not Found", { status: 404 });
