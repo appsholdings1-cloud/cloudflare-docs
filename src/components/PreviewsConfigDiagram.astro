@@ -287,6 +287,12 @@
 		outline: none;
 	}
 
+	/* The label clips its overflow, so the focus ring goes on the label. */
+	.pcfg-branch-sel:has(select:focus-visible) {
+		outline: 2px solid var(--nb-ring);
+		outline-offset: 2px;
+	}
+
 	/* ── Window ── */
 	.pcfg-win {
 		min-width: 0;
