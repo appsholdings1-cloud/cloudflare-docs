@@ -101,13 +101,9 @@ const INITIAL_VISIBLE_ROWS = 20;
 		const normalized = searchTerm.toLowerCase().trim();
 		const isSearching = normalized.length > 0;
 
-		if (button) {
-			if (isSearching) {
-				button.classList.add("hidden");
-			} else if (table.querySelectorAll("tbody > tr.hidden").length > 0) {
-				button.classList.remove("hidden");
-			}
-		}
+		// Clearing the search goes back to the first 20 rows, so the button is
+		// needed again whenever there are more than that.
+		button?.classList.toggle("hidden", isSearching || rows.length <= 20);
 
 		let index = 0;
 		for (const row of rows) {
