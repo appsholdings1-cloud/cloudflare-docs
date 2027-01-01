@@ -55,7 +55,10 @@ if ("product" in input) {
 	});
 
 	filter = (e) => {
-		return e.data.products.some((x) => products.some((y) => x.id === y.id));
+		return (
+			!e.data.hidden &&
+			e.data.products.some((x) => products.some((y) => x.id === y.id))
+		);
 	};
 }
 
