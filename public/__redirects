@@ -123,7 +123,7 @@
 /docs/ /directory/ 301
 /support/ai/ / 301
 /products/ /directory/ 301
-/zero-trust/ /products/?product-group=Cloudflare+One 301
+/zero-trust/ /products/?group=Cloudflare+One 301
 /dashboard-landing/ / 301
 /tutorials/ / 301
 /search/ / 301
@@ -1531,14 +1531,14 @@
 /learning-paths/get-started/security/bot-fight-mode/ /bots/get-started/bot-fight-mode/ 301
 /learning-paths/get-started/security/secure-origin/ /fundamentals/security/protect-your-origin-server/ 301
 /learning-paths/get-started/security/security-center/ /security-center/ 301
-/learning-paths/get-started/security/add-on-products/ /products/?product-group=Application+security 301
+/learning-paths/get-started/security/add-on-products/ /products/?group=Application+security 301
 /learning-paths/get-started/security/security-settings/ /fundamentals/security/ 301
 /learning-paths/get-started/performance/ /fundamentals/performance/ 301
 /learning-paths/get-started/performance/default-improvements/ /fundamentals/performance/ 301
 /learning-paths/get-started/performance/optimize-caching/ /cache/get-started/ 301
 /learning-paths/get-started/performance/optimize-speed/ /speed/ 301
 /learning-paths/get-started/performance/web-analytics/ /web-analytics/ 301
-/learning-paths/get-started/performance/add-on-products/ /products/?product-group=Application+performance 301
+/learning-paths/get-started/performance/add-on-products/ /products/?group=Application+performance 301
 /learning-paths/get-started-free/onboarding/ /fundamentals/ 301
 /learning-paths/get-started-free/onboarding/add-and-activate/ /fundamentals/manage-domains/add-site/ 301
 /learning-paths/get-started-free/onboarding/proxy-dns-records/ /dns/proxy-status/ 301
@@ -1549,7 +1549,7 @@
 /learning-paths/get-started-free/performance/optimize-caching/ /cache/get-started/ 301
 /learning-paths/get-started-free/performance/optimize-speed/ /speed/ 301
 /learning-paths/get-started-free/performance/web-analytics/ /web-analytics/ 301
-/learning-paths/get-started-free/performance/add-on-products/ /products/?product-group=Application+security 301
+/learning-paths/get-started-free/performance/add-on-products/ /products/?group=Application+security 301
 /learning-paths/get-started-free/security/ /fundamentals/security/ 301
 /learning-paths/get-started-free/security/default-improvements/ /fundamentals/security/under-ddos-attack/ 301
 /learning-paths/get-started-free/security/ssl-tls/ /ssl/origin-configuration/ssl-modes/ 301
@@ -1557,7 +1557,7 @@
 /learning-paths/get-started-free/security/security-settings/ /fundamentals/security/ 301
 /learning-paths/get-started-free/security/bot-fight-mode/ /bots/get-started/bot-fight-mode/ 301
 /learning-paths/get-started-free/security/security-center/ /security-center/ 301
-/learning-paths/get-started-free/security/add-on-products/ /products/?product-group=Application+security 301
+/learning-paths/get-started-free/security/add-on-products/ /products/?group=Application+security 301
 /learning-paths/get-started-free/other-features/ /fundamentals/ 301
 /learning-paths/get-started-free/other-features/rules/ /rules/ 301
 /learning-paths/get-started-free/other-features/redirects/ /fundamentals/reference/redirects/ 301
