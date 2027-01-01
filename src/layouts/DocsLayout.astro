@@ -284,7 +284,7 @@ const showFeedback = feedback !== false && !isCustom;
 										>
 											{showFeedback && (
 												<FeedbackPrompt
-													client:idle
+													client:interaction
 													id="feedback-form-content"
 												/>
 											)}
@@ -305,7 +305,7 @@ const showFeedback = feedback !== false && !isCustom;
 											<div class="border-border mt-8 flex flex-col gap-5 border-t pt-6">
 												{showFeedback && (
 													<FeedbackPrompt
-														client:only="react"
+														client:interaction
 														id="feedback-form-toc"
 													/>
 												)}

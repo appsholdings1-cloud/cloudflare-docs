@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { AstroIntegration } from "astro";
 import { defineConfig, envField, passthroughImageService } from "astro/config";
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
@@ -213,8 +214,21 @@ const markdown = {
 	},
 };
 
+const clientInteraction: AstroIntegration = {
+	name: "cf:client-interaction",
+	hooks: {
+		"astro:config:setup": ({ addClientDirective }) => {
+			addClientDirective({
+				name: "interaction",
+				entrypoint: "./src/directives/interaction.ts",
+			});
+		},
+	},
+};
+
 const integrations = [
 	react(),
+	clientInteraction,
 	nimbus(nimbusConfig, {
 		mdx: { optimize: true },
 		markdown: {
