@@ -1,4 +1,4 @@
-import { SELF } from "cloudflare:test";
+import { env, SELF } from "cloudflare:test";
 import { describe, it, expect } from "vitest";
 import { XMLParser } from "fast-xml-parser";
 import { parse } from "node-html-parser";
@@ -167,6 +167,28 @@ describe("Cloudflare Docs", () => {
 
 			const text = await response.text();
 			expect(text).toContain("# Cloudflare Developer Documentation");
+		});
+
+		it("serves llms-full.txt from R2", async () => {
+			const { VENDORED_MARKDOWN } = env as Env;
+			await VENDORED_MARKDOWN.put("workers/llms-full.txt", "# Workers");
+
+			const request = new Request("http://fakehost/workers/llms-full.txt");
+			const response = await SELF.fetch(request);
+
+			expect(response.status).toBe(200);
+			expect(response.headers.get("content-type")).toBe(
+				"text/markdown; charset=utf-8",
+			);
+			expect(await response.text()).toBe("# Workers");
+		});
+
+		it("responds with 404 when llms-full.txt does not exist", async () => {
+			const request = new Request("http://fakehost/non-existent/llms-full.txt");
+			const response = await SELF.fetch(request);
+
+			expect(response.status).toBe(404);
+			expect(await response.text()).toBe("llms-full.txt not found");
 		});
 	});
 

@@ -16,7 +16,11 @@ export default class extends WorkerEntrypoint<Env> {
 			const { pathname } = new URL(request.url);
 			const res = await this.env.VENDORED_MARKDOWN.get(pathname.slice(1));
 
-			return new Response(res?.body, {
+			if (!res) {
+				return new Response("llms-full.txt not found", { status: 404 });
+			}
+
+			return new Response(res.body, {
 				headers: {
 					"Content-Type": "text/markdown; charset=utf-8",
 				},
