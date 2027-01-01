@@ -2,6 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { parse } from "node-html-parser";
 import { expect, test } from "vitest";
 
+import { Code } from "../ui/code";
 import TypeScriptExample from "./TypeScriptExample.astro";
 
 // `blockTextElements: {}` parses <pre> content so `textContent` returns code text.
@@ -67,4 +68,31 @@ test("omitTabs renders both panels without a tabs wrapper", async () => {
 			.querySelectorAll("[data-nb-tabs-content]")
 			.map((p) => p.getAttribute("data-nb-tab-label")),
 	).toEqual(["JavaScript", "TypeScript"]);
+});
+
+test.each([
+	["without a filename", {}],
+	["with a filename", { filename: "index.ts" }],
+])("shows the same $today date in both tabs %s", async (_, props) => {
+	const container = await AstroContainer.create();
+	const slot = await container.renderToString(Code, {
+		props: {
+			lang: "ts",
+			code: 'const today: string = "$today";\nconst worker = { compatibilityDate: "$today" };',
+		},
+	});
+	const root = html(
+		await container.renderToString(TypeScriptExample, {
+			props,
+			slots: { default: slot },
+		}),
+	);
+	const [js, ts] = root
+		.querySelectorAll("[data-nb-tabs-content]")
+		.map((p) => p.textContent);
+	const date = /compatibilityDate: "(\d{4}-\d{2}-\d{2})"/;
+
+	expect(js.match(date)?.[1]).toBeDefined();
+	expect(ts.match(date)?.[1]).toBe(js.match(date)?.[1]);
+	expect(ts).toContain('const today: string = "$today"');
 });

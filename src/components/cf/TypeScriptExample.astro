@@ -12,7 +12,7 @@
  *     from the rendered `<pre><code>` text instead.
  *   - With a `filename`, both tabs render through `<Code>` so the title
  *     bar matches upstream; without one, the TS tab re-uses the
- *     already-rendered slot HTML untouched.
+ *     already-rendered slot HTML (only the `$today` date is filled in).
  *   - `playground` appends a "Run Worker in Playground" link built from the
  *     generated JS (upstream's Expressive Code plugin has no Shiki analogue,
  *     so the link is rendered directly via the shared LinkButton).
@@ -56,9 +56,14 @@ if (!codeEl) {
 let raw = codeEl.text;
 
 // Upstream convention: `compatibilityDate: "$today"` becomes the build date.
-raw = raw.replaceAll(
-	/(?<=compatibilityDate:\s*)"\$today"/gi,
-	`"${new Date().toISOString().split("T")[0]}"`,
+const today = new Date().toISOString().split("T")[0];
+raw = raw.replaceAll(/(?<=compatibilityDate:\s*)"\$today"/gi, `"${today}"`);
+
+// The same replacement for the highlighted HTML, where tags can sit between
+// the key and the value, and the quotes can be entities.
+const slotWithDate = slot.replaceAll(
+	/(?<=compatibilityDate(?:<[^>]*>)*:(?:\s|<[^>]*>)*(?:"|&quot;|&#34;))\$today(?="|&quot;|&#34;|<)/gi,
+	today,
 );
 
 const js = await format(tsBlankSpace(raw), { parser: "babel", useTabs: true });
@@ -132,7 +137,7 @@ const wrapperProps = omitTabs ? {} : { syncKey: "workersExamples" };
 			{filename ? (
 				<Code {...code} lang="ts" code={raw} meta={`title="${filename}"`} />
 			) : (
-				<Fragment set:html={slot} />
+				<Fragment set:html={slotWithDate} />
 			)}
 		</TabItem>
 	</Wrapper>
